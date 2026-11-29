@@ -59,11 +59,24 @@ keymap("v", "<S-Tab>", "<gv", { desc = "Unindent Selection (Visual mode)" }) -- 
 keymap("n", "]a", ":next<CR>", { desc = "Next Arg" })
 keymap("n", "[a", ":prev<CR>", { desc = "Prev Arg" })
 
--- Wrap in asterisk
-vim.keymap.set("x", "<leader>i", 'c*<C-r>"*', { noremap = true })
+-- Wrap visual selection (works in v, V and Ctrl-v)
+local function wrap(left, right)
+	right = right or left
+	return function()
+		local region = vim.fn.getregionpos(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+		local s = region[1][1]
+		local e = region[#region][2]
+		local line = vim.api.nvim_buf_get_lines(0, e[2] - 1, e[2], false)[1]
+		local ecol = e[3] + vim.str_utf_end(line, e[3])
 
---Bold
-vim.keymap.set("x", "<C-b>", 'c**<C-r>"**', { noremap = true })
+		vim.cmd("normal! \27")
+		vim.api.nvim_buf_set_text(0, e[2] - 1, ecol, e[2] - 1, ecol, { right })
+		vim.api.nvim_buf_set_text(0, s[2] - 1, s[3] - 1, s[2] - 1, s[3] - 1, { left })
+	end
+end
+
+vim.keymap.set("x", "<leader>i", wrap("*"), { desc = "Italic" })
+vim.keymap.set("x", "<C-b>", wrap("**"), { desc = "Bold" })
 
 --Copy the rendered text from markdown instead of raw code
 vim.keymap.set(
@@ -80,7 +93,3 @@ vim.keymap.set("n", "<leader>d", '"_d', { desc = "Delete without yanking" })
 --Text movement
 vim.keymap.set("v", "J", ":m '>+1<CR>gv=gv")
 vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
-
--- Hint: start visual mode with the same area as the previous area and the same mode
-vim.keymap.set("v", "<", "<gv", opts)
-vim.keymap.set("v", ">", ">gv", opts)

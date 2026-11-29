@@ -61,6 +61,10 @@
       "rev": "221ce6b2d999187044529f49da6554a92f740a96",
       "src": "https://github.com/nvim-lualine/lualine.nvim"
     },
+    "markdown-pipetable.nvim": {
+      "rev": "0cd1c38e60c66d0f7e95ebf7dad103cd44d7265e",
+      "src": "https://github.com/dominic-righthere/markdown-pipetable.nvim"
+    },
     "mason-lspconfig.nvim": {
       "rev": "137bd0feba2c1885545b6934d36f5e5aa6adb486",
       "src": "https://github.com/mason-org/mason-lspconfig.nvim"
